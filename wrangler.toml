@@ -1,0 +1,11 @@
+name = "backbone"
+pages_build_output_dir = "public"
+compatibility_date = "2024-11-01"
+
+[vars]
+NEON_PROJECT_ID = "icy-cloud-29866491"
+IRIS_DATABASE_SCHEMA = "iris_live_20261121"
+
+[[r2_buckets]]
+binding = "BACKBONE_BUCKET"
+bucket_name = "backbone-storage"

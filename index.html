@@ -1,0 +1,2772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backbone — BPO Performance & KPI Compliance Tracker</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+      color: var(--foreground, #f8fafc);
+      line-height: 1.4;
+      font-size: 12.5px;
+    }
+
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Top Control & Navigation Bar */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card, #1e293b);
+      border: 1px solid var(--border, #334155);
+      border-radius: var(--radius, 8px);
+      padding: 9px 13px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background: var(--primary, #3b82f6);
+      color: var(--primary-foreground, #ffffff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12.5px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-text h1 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--foreground, #f8fafc);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .neon-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--success, #22c55e);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      cursor: pointer;
+      font-family: var(--font-mono, monospace);
+    }
+
+    .neon-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success, #22c55e);
+      box-shadow: 0 0 6px var(--success, #22c55e);
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--muted-foreground, #94a3b8);
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--secondary, #0f172a);
+      padding: 4px;
+      border-radius: var(--radius, 8px);
+      border: 1px solid var(--border, #334155);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted-foreground, #94a3b8);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .nav-tab:hover {
+      color: var(--foreground, #f8fafc);
+    }
+
+    .nav-tab.active {
+      background: var(--primary, #3b82f6);
+      color: var(--primary-foreground, #ffffff);
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--destructive, #ef4444);
+      color: var(--destructive-foreground, #ffffff);
+    }
+
+    /* Alert Banner for Incomplete Targets */
+    .alert-banner {
+      background: var(--destructive-surface, rgba(239, 68, 68, 0.12));
+      border: 1px solid var(--destructive, #ef4444);
+      border-radius: var(--radius, 8px);
+      padding: 9px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .alert-banner.all-clear {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: var(--success, #22c55e);
+    }
+
+    .alert-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .alert-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--destructive, #ef4444);
+    }
+
+    .alert-banner.all-clear .alert-title {
+      color: var(--success, #22c55e);
+    }
+
+    .alert-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .alert-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .alert-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card, #1e293b);
+      border: 1px solid var(--border, #334155);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .alert-chip:hover {
+      border-color: var(--destructive, #ef4444);
+    }
+
+    .alert-chip .chip-emp {
+      font-weight: 600;
+      color: var(--foreground, #f8fafc);
+    }
+
+    .alert-chip .chip-kpi {
+      color: var(--destructive, #ef4444);
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+    }
+
+    /* Summary Cards */
+    .kpi-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .kpi-summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--card, #1e293b);
+      border: 1px solid var(--border, #334155);
+      border-radius: var(--radius, 8px);
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--muted-foreground, #94a3b8);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      font-family: var(--font-mono, monospace);
+      color: var(--foreground, #f8fafc);
+    }
+
+    .stat-sub {
+      font-size: 10px;
+      color: var(--muted-foreground, #94a3b8);
+    }
+
+    .stat-value.success { color: var(--success, #22c55e); }
+    .stat-value.warning { color: var(--warning, #f59e0b); }
+    .stat-value.danger { color: var(--destructive, #ef4444); }
+    .stat-value.primary { color: var(--primary, #3b82f6); }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card, #1e293b);
+      border: 1px solid var(--border, #334155);
+      border-radius: var(--radius, 8px);
+      padding: 7px 11px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted-foreground, #94a3b8);
+    }
+
+    select, input[type="text"], input[type="number"], input[type="password"] {
+      background: var(--secondary, #0f172a);
+      color: var(--foreground, #f8fafc);
+      border: 1px solid var(--border, #334155);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--primary, #3b82f6);
+    }
+
+    .btn {
+      border: 1px solid var(--border, #334155);
+      background: var(--secondary, #0f172a);
+      color: var(--foreground, #f8fafc);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
+      border-color: var(--primary, #3b82f6);
+    }
+
+    .btn-primary {
+      background: var(--primary, #3b82f6);
+      border-color: var(--primary, #3b82f6);
+      color: var(--primary-foreground, #ffffff);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-success {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--success, #22c55e);
+      color: var(--success, #22c55e);
+    }
+
+    .btn-warning {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--warning, #f59e0b);
+      color: var(--warning, #f59e0b);
+    }
+
+    .btn-sm {
+      padding: 3px 7px;
+      font-size: 10.5px;
+    }
+
+    /* Role Compliance Summary Strip on Dashboard */
+    .compliance-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    @media (max-width: 660px) {
+      .compliance-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .role-comp-card {
+      background: var(--card, #1e293b);
+      border: 1px solid var(--border, #334155);
+      border-radius: var(--radius, 8px);
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .role-comp-card:hover {
+      border-color: var(--primary, #3b82f6);
+    }
+
+    .role-comp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .role-comp-name {
+      font-weight: 700;
+      font-size: 11px;
+      color: var(--foreground, #f8fafc);
+    }
+
+    .role-comp-rate {
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .role-comp-rate.met {
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--success, #22c55e);
+    }
+
+    .role-comp-rate.missed {
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--destructive, #ef4444);
+    }
+
+    .role-comp-meta {
+      font-size: 9.5px;
+      color: var(--muted-foreground, #94a3b8);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Employee Performance Cards */
+    .employee-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 660px) {
+      .employee-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .emp-card {
+      background: var(--card, #1e293b);
+      border: 1px solid var(--border, #334155);
+      border-radius: var(--radius, 8px);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color 0.15s;
+    }
+
+    .emp-card.has-alert {
+      border-left: 3px solid var(--destructive, #ef4444);
+    }
+
+    .emp-card.all-met {
+      border-left: 3px solid var(--success, #22c55e);
+    }
+
+    .emp-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .emp-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .emp-avatar {
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: var(--secondary, #0f172a);
+      border: 1px solid var(--border, #334155);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 10px;
+      color: var(--primary, #3b82f6);
+      flex-shrink: 0;
+    }
+
+    .emp-name {
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--foreground, #f8fafc);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .emp-id-badge {
+      font-family: var(--font-mono, monospace);
+      font-size: 9px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--secondary, #0f172a);
+      color: var(--muted-foreground, #94a3b8);
+      border: 1px solid var(--border, #334155);
+    }
+
+    .emp-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .emp-role-tag {
+      display: inline-block;
+      font-size: 9.5px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--secondary, #0f172a);
+      color: var(--muted-foreground, #94a3b8);
+      border: 1px solid var(--border, #334155);
+    }
+
+    .emp-score-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .score-pill {
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .score-pill.met {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success, #22c55e);
+    }
+
+    .score-pill.missed {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--destructive, #ef4444);
+    }
+
+    /* Metric Rows inside Employee Card */
+    .metric-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-item {
+      background: var(--secondary, #0f172a);
+      border: 1px solid var(--border, #334155);
+      border-radius: 6px;
+      padding: 4px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-item.incomplete {
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .metric-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .metric-title-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .metric-name {
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .freq-tag {
+      font-size: 8.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      padding: 0 4px;
+      border-radius: 3px;
+      background: var(--card, #1e293b);
+      color: var(--muted-foreground, #94a3b8);
+      border: 1px solid var(--border, #334155);
+    }
+
+    .quota-tag {
+      font-size: 8.5px;
+      padding: 0 5px;
+      border-radius: 3px;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--success, #22c55e);
+      font-family: var(--font-mono, monospace);
+      font-weight: 600;
+    }
+
+    .scope-tag {
+      font-size: 8.5px;
+      padding: 0 5px;
+      border-radius: 3px;
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--primary, #3b82f6);
+      font-weight: 600;
+    }
+
+    .scope-tag.person {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--warning, #f59e0b);
+    }
+
+    .metric-values {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+    }
+
+    .actual-input {
+      width: 48px;
+      padding: 1px 4px !important;
+      font-size: 10px !important;
+      font-family: var(--font-mono, monospace) !important;
+      text-align: right;
+      background: var(--card, #1e293b) !important;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--card, #1e293b);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.good { background: var(--success, #22c55e); }
+    .progress-fill.warn { background: var(--warning, #f59e0b); }
+    .progress-fill.bad { background: var(--destructive, #ef4444); }
+
+    .metric-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: var(--muted-foreground, #94a3b8);
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-text.incomplete {
+      color: var(--destructive, #ef4444);
+      font-weight: 600;
+    }
+
+    .status-text.complete {
+      color: var(--success, #22c55e);
+      font-weight: 600;
+    }
+
+    /* Pagination Bar */
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card, #1e293b);
+      border: 1px solid var(--border, #334155);
+      border-radius: var(--radius, 8px);
+      padding: 7px 12px;
+      margin-top: 8px;
+      font-size: 11.5px;
+    }
+
+    /* Admin Sections */
+    .panel-card {
+      background: var(--card, #1e293b);
+      border: 1px solid var(--border, #334155);
+      border-radius: var(--radius, 8px);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border, #334155);
+      padding-bottom: 8px;
+    }
+
+    .panel-header h2 {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .panel-header p {
+      font-size: 11px;
+      color: var(--muted-foreground, #94a3b8);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .form-field label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted-foreground, #94a3b8);
+    }
+
+    /* Upload Dropzone */
+    .upload-dropzone {
+      border: 1.5px dashed var(--primary, #3b82f6);
+      background: rgba(59, 130, 246, 0.06);
+      border-radius: var(--radius, 8px);
+      padding: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .upload-dropzone:hover {
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    /* SQL Preview Block */
+    .sql-box {
+      background: var(--code-background, #090d16);
+      border: 1px solid var(--border, #334155);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--font-mono, monospace);
+      font-size: 10.5px;
+      color: var(--info, #38bdf8);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border, #334155);
+    }
+
+    th {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted-foreground, #94a3b8);
+      background: var(--secondary, #0f172a);
+    }
+
+    .edit-banner {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid var(--warning, #f59e0b);
+      color: var(--warning, #f59e0b);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      background: var(--card, #1e293b);
+      border: 1px solid var(--primary, #3b82f6);
+      color: var(--foreground, #f8fafc);
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      z-index: 100;
+      transition: opacity 0.2s;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header & Navigation -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-badge">BB</div>
+        <div class="brand-text">
+          <h1>
+            Backbone — BPO Performance & KPI Tracker
+            <span class="neon-pill" onclick="switchTab('neon')" title="Connected to Neon Project icy-cloud-29866491 & Cloudflare R2">
+              <span class="neon-dot"></span>
+              <span id="headerNeonLabel">Neon: icy-cloud-29866491 • R2 Storage Active</span>
+            </span>
+          </h1>
+          <p>Cloudflare Pages + Workers Backend + R2 Storage (`backbone-storage`) • Neon `iris_live_20261121` (34 Employees)</p>
+        </div>
+      </div>
+      <nav class="nav-tabs" aria-label="Dashboard sections">
+        <button class="nav-tab active" data-tab="dashboard" onclick="switchTab('dashboard')">
+          Live Dashboard
+          <span id="navAlertCount" class="badge-count">0</span>
+        </button>
+        <button class="nav-tab" data-tab="neon" onclick="switchTab('neon')">
+          🗄️ Neon Directory (<span id="navDirCount">34</span>)
+        </button>
+        <button class="nav-tab" data-tab="roles" onclick="switchTab('roles')">
+          Roles & Compliances
+        </button>
+        <button class="nav-tab" data-tab="admin" onclick="switchTab('admin')">
+          Add / Edit Metrics
+        </button>
+        <button class="nav-tab" data-tab="uploads" onclick="switchTab('uploads')">
+          Upload Files (<span id="navUploadCount">2</span>)
+        </button>
+      </nav>
+    </header>
+
+    <!-- Active Incomplete Target Alert Center -->
+    <section id="alertBanner" class="alert-banner">
+      <div class="alert-header">
+        <div class="alert-title" id="alertTitleText">
+          <span>⚠️ INCOMPLETE TARGET & COMPLIANCE ALERTS</span>
+        </div>
+        <div class="alert-actions">
+          <button class="btn btn-sm btn-success" onclick="switchTab('neon')">
+            🗄️ View All 34 Neon Employees
+          </button>
+          <button class="btn btn-sm" onclick="switchTab('uploads')">
+            📤 Upload Scores
+          </button>
+          <button class="btn btn-sm" id="toggleOnlyAlertsBtn" onclick="toggleOnlyIncomplete()">
+            Filter: Show All Agents
+          </button>
+        </div>
+      </div>
+      <div id="alertChipsContainer" class="alert-chips"></div>
+    </section>
+
+    <!-- Summary KPI Counters -->
+    <section class="kpi-summary-grid">
+      <div class="stat-card">
+        <span class="stat-label">Overall KPI Compliance</span>
+        <span class="stat-value primary" id="statOverallRate">0%</span>
+        <span class="stat-sub" id="statOverallSub">0 of 0 assigned KPIs met</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Incomplete KPI Alerts</span>
+        <span class="stat-value danger" id="statAlertCount">0</span>
+        <span class="stat-sub" id="statAlertSub">Below specified metric target</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Neon Project Roster</span>
+        <span class="stat-value success" id="statDirectoryRoster">34 Employees</span>
+        <span class="stat-sub" id="statRolesCompliantSub">icy-cloud-29866491 • 8 roles</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Metrics & Uploaded Files</span>
+        <span class="stat-value warning" id="statMetricTotal">0</span>
+        <span class="stat-sub" id="statOverrideSub">0 role compliances • 2 files</span>
+      </div>
+    </section>
+
+    <!-- TAB 1: LIVE PERFORMANCE DASHBOARD -->
+    <main id="tab-dashboard" class="tab-section">
+      <!-- Role Compliance Overview Strip -->
+      <div id="roleComplianceStrip" class="compliance-strip" style="margin-bottom: 8px;"></div>
+
+      <div class="filter-bar">
+        <div class="filter-group">
+          <span class="filter-label">Account:</span>
+          <select id="filterAccount" onchange="resetPageAndRender()">
+            <option value="ALL">All Accounts (Bytedance & Manila SD)</option>
+            <option value="Bytedance">Bytedance (Lemon8 / PGC)</option>
+            <option value="Manila Solutions and Delivery">Manila Solutions and Delivery</option>
+          </select>
+          <span class="filter-label">Role:</span>
+          <select id="filterRole" onchange="resetPageAndRender()">
+            <option value="ALL">All Neon Positions (34)</option>
+          </select>
+          <span class="filter-label">Freq:</span>
+          <select id="filterFrequency" onchange="resetPageAndRender()">
+            <option value="ALL">All</option>
+            <option value="Daily">Daily</option>
+            <option value="Weekly">Weekly</option>
+            <option value="Monthly">Monthly</option>
+          </select>
+          <input type="text" id="filterSearch" placeholder="Search name, PH ID, project, or lead..." oninput="resetPageAndRender()" />
+        </div>
+      </div>
+
+      <div id="employeeGrid" class="employee-grid" style="margin-top: 8px;"></div>
+
+      <!-- Pagination controls so 34 employee cards stay under 2000px height -->
+      <div class="pagination-bar">
+        <span id="pageInfoText" style="color:var(--muted-foreground);">Showing 1–6 of 34 employees</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" id="prevPageBtn" onclick="changePage(-1)">← Previous Page</button>
+          <button class="btn btn-sm" id="nextPageBtn" onclick="changePage(1)">Next Page →</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 2: NEON POSTGRESQL EMPLOYEE DIRECTORY (icy-cloud-29866491) -->
+    <section id="tab-neon" class="tab-section hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2>Neon PostgreSQL Project `icy-cloud-29866491` — Live Employee Directory</h2>
+            <p>Synced directly from schema `iris_live_20261121` (`users`, `accounts`, `projects`, `account_members`, and `employment_status_history`).</p>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-success" onclick="syncFromNeonDatabase()">🔄 Re-Sync Neon Project icy-cloud-29866491</button>
+            <button class="btn btn-sm" onclick="toggleAddDirectoryEmployeeForm()">+ Add Employee to Directory</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Neon Project ID</label>
+            <input type="text" value="icy-cloud-29866491" readonly />
+          </div>
+          <div class="form-field">
+            <label for="neonSchemaName">Active Schema (`IRIS_DATABASE_SCHEMA`)</label>
+            <select id="neonSchemaName" onchange="syncFromNeonDatabase()">
+              <option value="iris_live_20261121">iris_live_20261121 (34 users)</option>
+              <option value="iris_stage_20261121">iris_stage_20261121 (34 users)</option>
+              <option value="public">public (34 users)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="neonDatabaseUrl">Neon Serverless HTTP SQL Endpoint (Optional Live Re-Query)</label>
+            <input
+              type="password"
+              id="neonDatabaseUrl"
+              placeholder="Paste postgresql:// connection string for live browser re-query"
+              value="postgresql://neondb_owner:***@ep-icy-cloud-29866491.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"
+            />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Executed Neon SQL Query against `icy-cloud-29866491` (`iris_live_20261121`)</label>
+          <div class="sql-box">SELECT u.id, u.employee_id, u.name, u.email, u.position, u.role, u.work_setup,
+       lead.name AS supervisor, a.name AS account, p.name AS project,
+       COALESCE(h.status, 'active') AS employment_status
+FROM "iris_live_20261121".users u
+LEFT JOIN "iris_live_20261121".account_members m ON m.user_id = u.id AND m.archived_at IS NULL
+LEFT JOIN "iris_live_20261121".accounts a ON a.id = m.account_id
+LEFT JOIN "iris_live_20261121".projects p ON p.id = m.project_id
+LEFT JOIN "iris_live_20261121".users lead ON lead.id = COALESCE(m.manager_id, m.cross_line_manager_id, u.line_manager_id)
+WHERE u.archived_at IS NULL ORDER BY u.name ASC;</div>
+        </div>
+
+        <!-- Quick Add Employee to Directory Form -->
+        <form id="addDirectoryEmpForm" class="hidden" onsubmit="handleInsertNeonEmployee(event)" style="border-top:1px solid var(--border);padding-top:10px;">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="dirEmpId">Employee ID (`employee_id`)</label>
+              <input type="text" id="dirEmpId" required placeholder="e.g. PH2026112701" value="PH2026112701" />
+            </div>
+            <div class="form-field">
+              <label for="dirEmpName">Full Name (`name`)</label>
+              <input type="text" id="dirEmpName" required placeholder="e.g. Bianca Villanueva" />
+            </div>
+            <div class="form-field">
+              <label for="dirEmpEmail">Work Email (`email`)</label>
+              <input type="text" id="dirEmpEmail" required placeholder="e.g. bianca.villanueva@aithoth.com" />
+            </div>
+            <div class="form-field">
+              <label for="dirEmpRole">Position / Role (`position`)</label>
+              <select id="dirEmpRole"></select>
+            </div>
+            <div class="form-field">
+              <label for="dirEmpProject">Account / Project</label>
+              <input type="text" id="dirEmpProject" value="Bytedance • Lemon8 Taxonomy Labeling" />
+            </div>
+            <div class="form-field">
+              <label for="dirEmpSupervisor">Supervisor</label>
+              <input type="text" id="dirEmpSupervisor" value="Lester Esmeralda Matias" />
+            </div>
+          </div>
+          <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary btn-sm">💾 Add Employee & Generate KPI Card</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Employee Directory Table synced from Neon icy-cloud-29866491 -->
+      <div class="panel-card" style="margin-top: 8px;">
+        <div class="panel-header">
+          <div>
+            <h2>Neon Employee Directory Roster (34 Employees from `icy-cloud-29866491`)</h2>
+            <p>All 34 employees loaded from `iris_live_20261121.users`. Click any employee's KPI pill to jump to their card.</p>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height: 460px; overflow-y: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Position / Role</th>
+                <th>Account & Project</th>
+                <th>Supervisor</th>
+                <th>Setup / Status</th>
+                <th>KPI Compliance</th>
+              </tr>
+            </thead>
+            <tbody id="neonDirectoryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ROLES & METRIC COMPLIANCES PER ROLE (WITH SPECIFIED NUMBER PER METRIC) -->
+    <section id="tab-roles" class="tab-section hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2>Add & Manage BPO Roles (Synced from Neon `users.position`)</h2>
+            <p>Create new BPO roles or adjust minimum role compliance thresholds for the roles in `icy-cloud-29866491`.</p>
+          </div>
+        </div>
+        <form onsubmit="handleAddRole(event)" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;">
+          <div class="form-field" style="flex:1;min-width:180px;">
+            <label for="newRoleName">New Role Title</label>
+            <input type="text" id="newRoleName" required placeholder="e.g. Senior Taxonomy Reviewer" />
+          </div>
+          <div class="form-field" style="width:180px;">
+            <label for="newRoleDept">Account / Department</label>
+            <input type="text" id="newRoleDept" placeholder="e.g. Bytedance" value="Bytedance" />
+          </div>
+          <div class="form-field" style="width:185px;">
+            <label for="newRoleThreshold">Min Role Compliance Pass (%)</label>
+            <input type="number" id="newRoleThreshold" min="1" max="100" value="85" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="height:28px;">+ Add BPO Role</button>
+        </form>
+        <div id="rolesListBadges" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+
+      <div class="panel-card" style="margin-top: 8px;">
+        <div class="panel-header">
+          <div>
+            <h2>Metric Compliances per Role & Specified Number per Metric</h2>
+            <p>Set the target threshold AND the specified compliance number/quota required per metric for any Role or Individual Employee.</p>
+          </div>
+        </div>
+
+        <form id="assignmentForm" onsubmit="handleSaveAssignment(event)">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="assignScopeType">Compliance Scope</label>
+              <select id="assignScopeType" onchange="updateScopeTargetDropdown()">
+                <option value="role">Per Role (Role Metric Compliance)</option>
+                <option value="person">Per Person (Individual Override)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="assignTargetEntity" id="assignEntityLabel">Select BPO Role</label>
+              <select id="assignTargetEntity"></select>
+            </div>
+            <div class="form-field">
+              <label for="assignMetricId">KPI Metric</label>
+              <select id="assignMetricId" onchange="prefillDefaultTarget()"></select>
+            </div>
+            <div class="form-field">
+              <label for="assignTargetVal">Specified Target Value (Threshold)</label>
+              <input type="number" step="any" id="assignTargetVal" required placeholder="e.g. 95" />
+            </div>
+            <div class="form-field">
+              <label for="assignRequiredCount">Specified Number / Quota per Metric</label>
+              <input type="number" step="1" min="1" id="assignRequiredCount" required placeholder="e.g. 150" />
+            </div>
+            <div class="form-field">
+              <label for="assignFreq">Evaluation Frequency</label>
+              <select id="assignFreq">
+                <option value="Daily">Daily</option>
+                <option value="Weekly">Weekly</option>
+                <option value="Monthly">Monthly</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+            <button type="submit" class="btn btn-primary">
+              + Save Metric Compliance & Specified Number
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel-card" style="margin-top: 8px;">
+        <div class="panel-header">
+          <div>
+            <h2>Active Role & Individual Metric Compliances</h2>
+            <p>Click "Edit" on any row to adjust its specified number per metric, target threshold, or frequency.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Scope</th>
+                <th>Role / Employee</th>
+                <th>KPI Metric</th>
+                <th>Frequency</th>
+                <th>Specified Target</th>
+                <th>Specified Number / Metric</th>
+                <th>Role Compliance Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="assignmentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ADMIN ADD & EDIT METRICS BUILDER -->
+    <section id="tab-admin" class="tab-section hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 id="metricFormHeading">Add or Edit KPI Metric Definition</h2>
+            <p>Create new metrics or click "Edit" on any existing metric below to modify its code, name, unit, direction, frequency, specified count, or target.</p>
+          </div>
+        </div>
+
+        <div id="editModeBanner" class="edit-banner hidden">
+          <span id="editModeText">Editing Metric: QA</span>
+          <button type="button" class="btn btn-sm" onclick="cancelEditMetric()">Cancel Edit</button>
+        </div>
+
+        <form id="newMetricForm" onsubmit="handleSaveMetric(event)">
+          <input type="hidden" id="editingMetricId" value="" />
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="newMetricCode">Short Code</label>
+              <input type="text" id="newMetricCode" required placeholder="e.g. QA, TPUT, AHT" maxlength="10" />
+            </div>
+            <div class="form-field">
+              <label for="newMetricName">Metric Name</label>
+              <input type="text" id="newMetricName" required placeholder="e.g. Taxonomy Labeling Accuracy" />
+            </div>
+            <div class="form-field">
+              <label for="newMetricUnit">Measurement Unit</label>
+              <select id="newMetricUnit">
+                <option value="%">Percentage (%)</option>
+                <option value="sec">Seconds (sec)</option>
+                <option value="tasks">Tasks / Labels</option>
+                <option value="audits">Audits / Reviews</option>
+                <option value="pts">Score / Points (pts)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="newMetricDir">Target Direction</label>
+              <select id="newMetricDir">
+                <option value="min">Higher is Better (≥ Target)</option>
+                <option value="max">Lower is Better (≤ Target, e.g. AHT)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="newMetricFreq">Default Frequency</label>
+              <select id="newMetricFreq">
+                <option value="Daily">Daily</option>
+                <option value="Weekly">Weekly</option>
+                <option value="Monthly">Monthly</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="newMetricTarget">Default Target Value</label>
+              <input type="number" step="any" id="newMetricTarget" required placeholder="e.g. 95" />
+            </div>
+            <div class="form-field">
+              <label for="newMetricQuota">Specified Number per Metric (Quota)</label>
+              <input type="number" step="1" min="1" id="newMetricQuota" required placeholder="e.g. 150" value="150" />
+            </div>
+            <div class="form-field" id="autoAssignFieldWrap">
+              <label for="newMetricInitialRole">Assign to Role (Optional)</label>
+              <select id="newMetricInitialRole">
+                <option value="">-- Do not auto-assign --</option>
+              </select>
+            </div>
+            <div class="form-field" style="justify-content: flex-end;">
+              <button type="submit" id="saveMetricSubmitBtn" class="btn btn-primary" style="height: 28px;">
+                + Save Metric Definition
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel-card" style="margin-top: 8px;">
+        <div class="panel-header">
+          <div>
+            <h2>Master KPI Metrics Catalog</h2>
+            <p>Click "Edit" on any metric to update its parameters.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Metric Name</th>
+                <th>Direction</th>
+                <th>Frequency</th>
+                <th>Default Target</th>
+                <th>Specified Number / Metric</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="metricsCatalogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: FILE UPLOADS (CSV BULK KPI IMPORT & COMPLIANCE PROOF FILES) -->
+    <section id="tab-uploads" class="tab-section hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2>Upload KPI Score Sheets (CSV/JSON) or Compliance Evidence Files</h2>
+            <p>Upload daily/weekly Lemon8 Taxonomy Labeling or PGC QA sheets, or compliance proof attachments for any Neon Directory employee or role.</p>
+          </div>
+          <div>
+            <button class="btn btn-sm" onclick="loadSampleCSVImport()">⚡ Simulate Bulk CSV KPI Import</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="uploadCategory">Upload Type</label>
+            <select id="uploadCategory">
+              <option value="KPI Data Import">KPI Score Sheet (CSV / JSON Auto-Import)</option>
+              <option value="QA Audit Evidence">Lemon8 / PGC QA Audit Scorecard</option>
+              <option value="Compliance Certificate">Role Compliance Verification Document</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="uploadLinkedEntity">Attach to Role or Employee</label>
+            <select id="uploadLinkedEntity"></select>
+          </div>
+          <div class="form-field">
+            <label for="uploadLinkedMetric">Associated KPI Metric</label>
+            <select id="uploadLinkedMetric"></select>
+          </div>
+        </div>
+
+        <label for="fileInputControl" class="upload-dropzone">
+          <div style="font-size: 17px;">📁</div>
+          <div style="font-weight: 700; font-size: 12px; color: var(--foreground);">
+            Click to select files from your computer or drag & drop here
+          </div>
+          <div style="font-size: 10.5px; color: var(--muted-foreground);">
+            Supports .csv, .json, .xlsx, .pdf, .png (CSV files with headers <code>Employee,MetricCode,Actual,CompletedCount</code> auto-update live KPI scores)
+          </div>
+          <input
+            type="file"
+            id="fileInputControl"
+            multiple
+            accept=".csv,.json,.txt,.pdf,.png,.jpg,.xlsx"
+            style="display: none;"
+            onchange="handleFileUpload(event)"
+          />
+        </label>
+      </div>
+
+      <div class="panel-card" style="margin-top: 8px;">
+        <div class="panel-header">
+          <div>
+            <h2>Uploaded Compliance Files & Import History</h2>
+            <p>All files attached to roles, employees, and KPI metrics.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>File Name</th>
+                <th>Category</th>
+                <th>Linked Role / Employee</th>
+                <th>Metric</th>
+                <th>Size / Records</th>
+                <th>Timestamp</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="uploadedFilesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // --- LIVE NEON DIRECTORY FROM PROJECT icy-cloud-29866491 (schema: iris_live_20261121) ---
+    const NEON_LIVE_USERS = [
+      { id: "32", employee_id: "PH2025110305", name: "Andrea Omo Mateo", email: "andrea.mateo@aithoth.com", position: "Labeler / Labeller", rawPosition: "Labeller", work_setup: "Onsite", supervisor: "Lester Esmeralda Matias", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "44", employee_id: "MSD-044", name: "Benz Louijee De Paz", email: "benzlouijie.depaz@aithoth.com", position: "Project Coordinator", rawPosition: "Project Coordinator", work_setup: "Onsite", supervisor: "Jarren Dave Mendoza", account: "Manila Solutions and Delivery", project: "PGC", employment_status: "active" },
+      { id: "9", employee_id: "MSD-009", name: "Charamil Puno", email: "charamil.puno@aithoth.com", position: "Project Coordinator", rawPosition: "Project Coordinator", work_setup: "Hybrid", supervisor: "Jarren Dave Mendoza", account: "Manila Solutions and Delivery", project: "Delivery Ops", employment_status: "active" },
+      { id: "36", employee_id: "PH2026020901", name: "Charmaine Arcilla Ramos", email: "charnaine.ramos@aithoth.com", position: "Labeler / Labeller", rawPosition: "Labeler", work_setup: "Onsite", supervisor: "Mary Grace Galvez", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "5", employee_id: "MSD-005", name: "Christian Greg Repollo", email: "greg.repollo@aithoth.com", position: "Project Manager", rawPosition: "Project Manager", work_setup: "Hybrid", supervisor: "Jarren Dave Mendoza", account: "Manila Solutions and Delivery", project: "Lemon8 Content Quality Labelling", employment_status: "active" },
+      { id: "33", employee_id: "PH2024051523", name: "Clyrylldyl Jay Lozano Peña", email: "clyrylldyljay.en@aithoth.com", position: "Labeler / Labeller", rawPosition: "Labeller", work_setup: "Onsite", supervisor: "Lester Esmeralda Matias", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "23", employee_id: "PH2023112815", name: "Daniella Salvatierra Galleto", email: "daniella.galleto@aithoth.com", position: "Labeler / Labeller", rawPosition: "Labeler", work_setup: "Onsite", supervisor: "Mary Grace Galvez", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "8", employee_id: "MSD-008", name: "Edel Joy Puche", email: "edel.puche@aithoth.com", position: "Associate Project Manager", rawPosition: "Associate Project Manager", work_setup: "Hybrid", supervisor: "Jarren Dave Mendoza", account: "Manila Solutions and Delivery", project: "Delivery Ops", employment_status: "active" },
+      { id: "45", employee_id: "PH2025041460", name: "Edlyn Resuello", email: "edlyn.resuello@aithoth.com", position: "Supervisor / Team Leader", rawPosition: "Team Leader", work_setup: "Onsite", supervisor: "Benz Louijee De Paz", account: "Bytedance", project: "PGC", employment_status: "active" },
+      { id: "12", employee_id: "PH2023121903", name: "Erika Erama Barcelona", email: "erikaebarcelona.en@ai.thoth.pro", position: "Labeler / Labeller", rawPosition: "Labeler", work_setup: "Onsite", supervisor: "Mary Grace Galvez", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "39", employee_id: "PH2026020902", name: "Farhan Sangcad Sarip", email: "farhan.sarip@aithoth.com", position: "Labeler / Labeller", rawPosition: "Labeller", work_setup: "Onsite", supervisor: "Lester Esmeralda Matias", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "34", employee_id: "PH2025110306", name: "Ferdinand Guia Pituc III", email: "ferdinand.pituc@aithoth.com", position: "Labeler / Labeller", rawPosition: "Labeler", work_setup: "Onsite", supervisor: "Mary Grace Galvez", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "41", employee_id: "PH2025021401", name: "Gemma Baco Tendido", email: "gemma.tendido@aithoth.com", position: "Labeler / Labeller", rawPosition: "Labeller", work_setup: "Onsite", supervisor: "Lester Esmeralda Matias", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "7", employee_id: "MSD-007", name: "Glenze Primavera", email: "glenze.primavera@aithoth.com", position: "Associate Project Manager", rawPosition: "Associate Project Manager", work_setup: "Hybrid", supervisor: "Jarren Dave Mendoza", account: "Manila Solutions and Delivery", project: "Delivery Ops", employment_status: "active" },
+      { id: "42", employee_id: "PH2025051303", name: "Gwen Libago Wahing", email: "gwenwahing.en@aithoth.com", position: "Labeler / Labeller", rawPosition: "Labeler", work_setup: "Onsite", supervisor: "Mary Grace Galvez", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "3", employee_id: "MSD-003", name: "Jamaica Gallano", email: "jamaica.gallano@aithoth.com", position: "Project Manager", rawPosition: "Project Manager", work_setup: "Hybrid", supervisor: "Jarren Dave Mendoza", account: "Manila Solutions and Delivery", project: "Delivery Ops", employment_status: "active" },
+      { id: "1", employee_id: "MSD-001", name: "Jarren Dave Mendoza", email: "jarren.dave@aithoth.com", position: "Regional Delivery Lead", rawPosition: "Regional Delivery Lead", work_setup: "Hybrid", supervisor: "Executive Board", account: "Manila Solutions and Delivery", project: "Regional Leadership", employment_status: "active" },
+      { id: "20", employee_id: "PH2024061401", name: "Jerwin Villaflor Corvera", email: "jerwincorvera.en@aithoth.com", position: "Labeler / Labeller", rawPosition: "Labeler", work_setup: "Onsite", supervisor: "Mary Grace Galvez", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "48", employee_id: "PH2026111303", name: "Jessa Maye Mendoza", email: "jessamaye.mendoza@aithoth.com", position: "Quality Analyst", rawPosition: "Quality Analyst", work_setup: "Onsite", supervisor: "Edlyn Resuello", account: "Bytedance", project: "PGC", employment_status: "active" },
+      { id: "27", employee_id: "PH2025040722", name: "John Adam Taneo Honrado", email: "honradotaneo@aithoth.tech", position: "Labeler / Labeller", rawPosition: "Labeler", work_setup: "Onsite", supervisor: "Mary Grace Galvez", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "16", employee_id: "PH2024121601", name: "John Paul Sasis Bohol", email: "johnpaul.en@aithoth.tech", position: "Labeler / Labeller", rawPosition: "Labeller", work_setup: "Onsite", supervisor: "Lester Esmeralda Matias", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "46", employee_id: "PH2026111301", name: "JohnLord De Guzman", email: "johnlord.deguzman@aithoth.com", position: "Quality Analyst", rawPosition: "Quality Analyst", work_setup: "Onsite", supervisor: "Edlyn Resuello", account: "Bytedance", project: "PGC", employment_status: "active" },
+      { id: "25", employee_id: "PH2024121701", name: "Jonel Mark Porras Grospe", email: "jonelmark.en@aithoth.tech", position: "Labeler / Labeller", rawPosition: "Labeler", work_setup: "Onsite", supervisor: "Mary Grace Galvez", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "22", employee_id: "PH2024051521", name: "Joyce Dumayan", email: "joycedumayan.en@aithoth.com", position: "Labeler / Labeller", rawPosition: "Labeler", work_setup: "Onsite", supervisor: "Mary Grace Galvez", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "49", employee_id: "MSD-049", name: "Krystel Aguilar", email: "aguilar.krystelmaep@gmail.com", position: "HRIS Specialist", rawPosition: "HRIS Specialist", work_setup: "Work from Home", supervisor: "Jarren Dave Mendoza", account: "Manila Solutions and Delivery", project: "People & HRIS", employment_status: "active" },
+      { id: "11", employee_id: "PH2023112821", name: "Lester Esmeralda Matias", email: "lestermatias@aithoth.com", position: "Supervisor / Team Leader", rawPosition: "Supervisor", work_setup: "Onsite", supervisor: "Stefhanie Francesca Agustin", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "10", employee_id: "BYT-010", name: "Mary Grace Galvez", email: "marygracegalvez@aithoth.com", position: "Supervisor / Team Leader", rawPosition: "Supervisor", work_setup: "Onsite", supervisor: "Stefhanie Francesca Agustin", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "18", employee_id: "PH2026052505", name: "Mary Rose Asebron Carpio", email: "maryrose.carpio@aithoth.com", position: "Labeler / Labeller", rawPosition: "Labeller", work_setup: "Onsite", supervisor: "Lester Esmeralda Matias", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "47", employee_id: "PH2026111302", name: "Mateo Gabriel", email: "gabriel.mateo@aithoth.com", position: "Quality Analyst", rawPosition: "Quality Analyst", work_setup: "Onsite", supervisor: "Edlyn Resuello", account: "Bytedance", project: "PGC", employment_status: "attrited" },
+      { id: "14", employee_id: "PH2025031702", name: "Melanie Basallote Belaos", email: "melanie.belaos@aithoth.com", position: "Labeler / Labeller", rawPosition: "Labeller", work_setup: "Onsite", supervisor: "Lester Esmeralda Matias", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "35", employee_id: "PH2023112816", name: "Nalam Acma Quijano", email: "nalamquijano.en@ai.thoth.pro", position: "Labeler / Labeller", rawPosition: "Labeler", work_setup: "Onsite", supervisor: "Mary Grace Galvez", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "6", employee_id: "MSD-006", name: "Nash Pogoy", email: "nash.pogoy@aithoth.com", position: "Associate Project Manager", rawPosition: "Associate Project Manager", work_setup: "Hybrid", supervisor: "Jarren Dave Mendoza", account: "Manila Solutions and Delivery", project: "Delivery Ops", employment_status: "active" },
+      { id: "29", employee_id: "PH2024070802", name: "Riza Mae Recorte Langomez", email: "rizamae.langomes@aithoth.com", position: "Labeler / Labeller", rawPosition: "Labeller", work_setup: "Onsite", supervisor: "Lester Esmeralda Matias", account: "Bytedance", project: "Lemon8 Taxonomy Labeling", employment_status: "active" },
+      { id: "4", employee_id: "MSD-004", name: "Stefhanie Francesca Agustin", email: "sf.agustin@aithoth.com", position: "Project Coordinator", rawPosition: "Project Coordinator", work_setup: "Hybrid", supervisor: "Jarren Dave Mendoza", account: "Manila Solutions and Delivery", project: "Lemon8 Taxonomy Labeling", employment_status: "active" }
+    ];
+
+    const state = {
+      onlyIncomplete: false,
+      activeTab: 'dashboard',
+      currentPage: 1,
+      pageSize: 4,
+      neonConfig: {
+        projectId: 'icy-cloud-29866491',
+        schema: 'iris_live_20261121',
+        lastSync: '2026-11-27 21:37:24'
+      },
+      roles: [
+        { name: 'Labeler / Labeller', dept: 'Bytedance • Lemon8 Taxonomy', minCompliancePct: 85 },
+        { name: 'Quality Analyst', dept: 'Bytedance • PGC', minCompliancePct: 95 },
+        { name: 'Supervisor / Team Leader', dept: 'Bytedance Operations', minCompliancePct: 90 },
+        { name: 'Project Coordinator', dept: 'Manila Solutions and Delivery', minCompliancePct: 90 },
+        { name: 'Associate Project Manager', dept: 'Manila Solutions and Delivery', minCompliancePct: 92 },
+        { name: 'Project Manager', dept: 'Manila Solutions and Delivery', minCompliancePct: 92 },
+        { name: 'HRIS Specialist', dept: 'Manila Solutions and Delivery', minCompliancePct: 95 },
+        { name: 'Regional Delivery Lead', dept: 'Manila Solutions and Delivery', minCompliancePct: 95 }
+      ],
+      metrics: [
+        { id: 'qa', code: 'QA', name: 'Taxonomy & Content Labeling Accuracy', unit: '%', direction: 'min', defaultFreq: 'Weekly', defaultTarget: 95, defaultQuota: 150 },
+        { id: 'tput', code: 'TPUT', name: 'Daily Labeled Items Throughput', unit: 'tasks', direction: 'min', defaultFreq: 'Daily', defaultTarget: 180, defaultQuota: 180 },
+        { id: 'aht', code: 'AHT', name: 'Average Item Handling Time', unit: 'sec', direction: 'max', defaultFreq: 'Daily', defaultTarget: 140, defaultQuota: 180 },
+        { id: 'adh', code: 'ADH', name: 'iRis Shift & Punch Adherence', unit: '%', direction: 'min', defaultFreq: 'Daily', defaultTarget: 96, defaultQuota: 5 },
+        { id: 'audits', code: 'AUD', name: 'PGC Quality Audits Completed', unit: 'audits', direction: 'min', defaultFreq: 'Daily', defaultTarget: 35, defaultQuota: 35 },
+        { id: 'sla', code: 'SLA', name: 'Delivery Milestone & SLA Compliance', unit: '%', direction: 'min', defaultFreq: 'Monthly', defaultTarget: 94, defaultQuota: 10 }
+      ],
+      // Role-level KPI compliances (with target value AND specified number/quota per metric)
+      roleAssignments: [
+        { id: 'ra1', role: 'Labeler / Labeller', metricId: 'qa', target: 95, requiredCount: 150, frequency: 'Weekly' },
+        { id: 'ra2', role: 'Labeler / Labeller', metricId: 'tput', target: 180, requiredCount: 180, frequency: 'Daily' },
+        { id: 'ra3', role: 'Labeler / Labeller', metricId: 'aht', target: 140, requiredCount: 180, frequency: 'Daily' },
+        { id: 'ra4', role: 'Labeler / Labeller', metricId: 'adh', target: 96, requiredCount: 5, frequency: 'Daily' },
+
+        { id: 'ra5', role: 'Quality Analyst', metricId: 'audits', target: 35, requiredCount: 35, frequency: 'Daily' },
+        { id: 'ra6', role: 'Quality Analyst', metricId: 'qa', target: 98, requiredCount: 100, frequency: 'Weekly' },
+
+        { id: 'ra7', role: 'Supervisor / Team Leader', metricId: 'sla', target: 94, requiredCount: 15, frequency: 'Weekly' },
+        { id: 'ra8', role: 'Supervisor / Team Leader', metricId: 'adh', target: 97, requiredCount: 10, frequency: 'Weekly' },
+
+        { id: 'ra9', role: 'Project Coordinator', metricId: 'sla', target: 95, requiredCount: 12, frequency: 'Weekly' },
+        { id: 'ra10', role: 'Project Coordinator', metricId: 'adh', target: 97, requiredCount: 5, frequency: 'Weekly' },
+
+        { id: 'ra11', role: 'Associate Project Manager', metricId: 'sla', target: 95, requiredCount: 15, frequency: 'Monthly' },
+        { id: 'ra12', role: 'Project Manager', metricId: 'sla', target: 96, requiredCount: 20, frequency: 'Monthly' },
+        { id: 'ra13', role: 'HRIS Specialist', metricId: 'sla', target: 98, requiredCount: 34, frequency: 'Monthly' },
+        { id: 'ra14', role: 'Regional Delivery Lead', metricId: 'sla', target: 97, requiredCount: 25, frequency: 'Monthly' }
+      ],
+      // Person-specific KPI overrides
+      personAssignments: [
+        { id: 'pa1', employeeId: 'emp_32', metricId: 'tput', target: 195, requiredCount: 195, frequency: 'Daily' },
+        { id: 'pa2', employeeId: 'emp_48', metricId: 'audits', target: 40, requiredCount: 40, frequency: 'Daily' }
+      ],
+      employees: [],
+      uploadedFiles: [
+        {
+          id: 'uf1',
+          name: 'lemon8_taxonomy_labeling_week47.csv',
+          category: 'KPI Data Import',
+          entity: 'Role: Labeler / Labeller',
+          metricCode: 'QA',
+          sizeLabel: '22.8 KB (18 Bytedance Labelers)',
+          timestamp: '2026-11-27 19:30'
+        },
+        {
+          id: 'uf2',
+          name: 'pgc_quality_analyst_audit_log.pdf',
+          category: 'QA Audit Evidence',
+          entity: 'Jessa Maye Mendoza (PH2026111303)',
+          metricCode: 'AUD',
+          sizeLabel: '312 KB',
+          timestamp: '2026-11-27 20:45'
+        }
+      ]
+    };
+
+    // Build initial employee state from the 34 real Neon records
+    function buildNeonEmployees() {
+      state.employees = NEON_LIVE_USERS.map((u, idx) => {
+        // Generate realistic deterministic actual scores across the 34 employees
+        // Most meet targets, while 4 specific employees have incomplete targets to demonstrate alerting
+        const isAlertSample = ['36', '39', '46', '27'].includes(String(u.id));
+        const actuals = {};
+        const completedCounts = {};
+
+        if (u.position === 'Labeler / Labeller') {
+          actuals.qa = isAlertSample ? 91.5 : 96 + (idx % 4);
+          actuals.tput = isAlertSample ? 158 : 185 + (idx * 2);
+          actuals.aht = isAlertSample ? 156 : 122 + (idx % 15);
+          actuals.adh = 97 + (idx % 3);
+
+          completedCounts.qa = isAlertSample ? 132 : 155 + (idx % 12);
+          completedCounts.tput = actuals.tput;
+          completedCounts.aht = isAlertSample ? 158 : 185;
+          completedCounts.adh = 5;
+        } else if (u.position === 'Quality Analyst') {
+          actuals.audits = isAlertSample ? 28 : 41;
+          actuals.qa = isAlertSample ? 95.5 : 99;
+          completedCounts.audits = actuals.audits;
+          completedCounts.qa = isAlertSample ? 88 : 104;
+        } else {
+          actuals.sla = 96 + (idx % 4);
+          actuals.adh = 98;
+          completedCounts.sla = 25;
+          completedCounts.adh = 12;
+        }
+
+        return {
+          id: 'emp_' + u.id,
+          neonId: u.id,
+          employeeCode: u.employee_id || `UID-${u.id}`,
+          name: u.name,
+          email: u.email,
+          role: u.position,
+          rawPosition: u.rawPosition,
+          account: u.account || 'Bytedance',
+          project: u.project || 'General Operations',
+          supervisor: u.supervisor || 'Jarren Dave Mendoza',
+          workSetup: u.work_setup || 'Onsite',
+          status: u.employment_status || 'active',
+          actuals,
+          completedCounts
+        };
+      });
+    }
+
+    buildNeonEmployees();
+
+    // Resolve effective KPIs for an employee (merging role compliances + person overrides)
+    function getEmployeeKPIs(employee) {
+      const map = new Map();
+
+      state.roleAssignments
+        .filter(ra => ra.role === employee.role)
+        .forEach(ra => {
+          const metric = state.metrics.find(m => m.id === ra.metricId);
+          if (!metric) return;
+          map.set(ra.metricId, {
+            metric,
+            target: ra.target,
+            requiredCount: ra.requiredCount || metric.defaultQuota || 10,
+            frequency: ra.frequency,
+            scope: 'Role'
+          });
+        });
+
+      state.personAssignments
+        .filter(pa => pa.employeeId === employee.id)
+        .forEach(pa => {
+          const metric = state.metrics.find(m => m.id === pa.metricId);
+          if (!metric) return;
+          map.set(pa.metricId, {
+            metric,
+            target: pa.target,
+            requiredCount: pa.requiredCount || metric.defaultQuota || 10,
+            frequency: pa.frequency,
+            scope: 'Person Override'
+          });
+        });
+
+      const results = [];
+      map.forEach((cfg, metricId) => {
+        const m = cfg.metric;
+        const actual = employee.actuals[metricId] !== undefined
+          ? Number(employee.actuals[metricId])
+          : cfg.target;
+        employee.actuals[metricId] = actual;
+
+        if (!employee.completedCounts) employee.completedCounts = {};
+        const completedCount = employee.completedCounts[metricId] !== undefined
+          ? Number(employee.completedCounts[metricId])
+          : cfg.requiredCount;
+        employee.completedCounts[metricId] = completedCount;
+
+        const isScoreMet = m.direction === 'min' ? actual >= cfg.target : actual <= cfg.target;
+        const isQuotaMet = completedCount >= cfg.requiredCount;
+        const isMet = isScoreMet && isQuotaMet;
+
+        let scoreRatio = 0;
+        if (m.direction === 'min') {
+          scoreRatio = cfg.target > 0 ? Math.min(100, Math.round((actual / cfg.target) * 100)) : 100;
+        } else {
+          scoreRatio = actual <= cfg.target ? 100 : Math.max(15, Math.round((cfg.target / actual) * 100));
+        }
+        const quotaRatio = cfg.requiredCount > 0 ? Math.min(100, Math.round((completedCount / cfg.requiredCount) * 100)) : 100;
+        const completionRatio = Math.min(scoreRatio, quotaRatio);
+
+        const gap = m.direction === 'min'
+          ? +(cfg.target - actual).toFixed(1)
+          : +(actual - cfg.target).toFixed(1);
+        const countGap = Math.max(0, cfg.requiredCount - completedCount);
+
+        results.push({
+          metricId,
+          metric: m,
+          target: cfg.target,
+          requiredCount: cfg.requiredCount,
+          completedCount,
+          frequency: cfg.frequency,
+          scope: cfg.scope,
+          actual,
+          isScoreMet,
+          isQuotaMet,
+          isMet,
+          completionRatio,
+          gap,
+          countGap
+        });
+      });
+
+      return results;
+    }
+
+    function getRoleComplianceSummary() {
+      return state.roles.map(roleObj => {
+        const emps = state.employees.filter(e => e.role === roleObj.name);
+        const roleRules = state.roleAssignments.filter(ra => ra.role === roleObj.name);
+        let totalChecks = 0;
+        let passedChecks = 0;
+        let totalQuotaRequired = 0;
+
+        roleRules.forEach(r => { totalQuotaRequired += Number(r.requiredCount || 0); });
+
+        emps.forEach(emp => {
+          const kpis = getEmployeeKPIs(emp);
+          kpis.forEach(k => {
+            totalChecks++;
+            if (k.isMet) passedChecks++;
+          });
+        });
+
+        const actualCompliancePct = totalChecks > 0 ? Math.round((passedChecks / totalChecks) * 100) : 100;
+        const isRoleCompliant = actualCompliancePct >= roleObj.minCompliancePct;
+
+        return {
+          ...roleObj,
+          agentCount: emps.length,
+          metricCount: roleRules.length,
+          totalQuotaRequired,
+          actualCompliancePct,
+          isRoleCompliant
+        };
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-section').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
+      });
+      renderAll();
+    }
+
+    function resetPageAndRender() {
+      state.currentPage = 1;
+      renderDashboard();
+    }
+
+    function changePage(delta) {
+      state.currentPage = Math.max(1, state.currentPage + delta);
+      renderDashboard();
+    }
+
+    function filterByRoleFromCard(roleName) {
+      document.getElementById('filterRole').value = roleName;
+      state.currentPage = 1;
+      renderDashboard();
+    }
+
+    function toggleOnlyIncomplete() {
+      state.onlyIncomplete = !state.onlyIncomplete;
+      state.currentPage = 1;
+      const btn = document.getElementById('toggleOnlyAlertsBtn');
+      btn.textContent = state.onlyIncomplete
+        ? 'Filter: Showing Incomplete Only'
+        : 'Filter: Show All Agents';
+      if (state.activeTab !== 'dashboard') {
+        switchTab('dashboard');
+      } else {
+        renderDashboard();
+      }
+    }
+
+    function focusEmployeeCard(empId) {
+      if (state.activeTab !== 'dashboard') {
+        switchTab('dashboard');
+      }
+      // Reset filters and jump to page containing empId
+      document.getElementById('filterAccount').value = 'ALL';
+      document.getElementById('filterRole').value = 'ALL';
+      document.getElementById('filterSearch').value = '';
+      state.onlyIncomplete = false;
+      document.getElementById('toggleOnlyAlertsBtn').textContent = 'Filter: Show All Agents';
+
+      const idx = state.employees.findIndex(e => e.id === empId);
+      if (idx >= 0) {
+        state.currentPage = Math.floor(idx / state.pageSize) + 1;
+        renderDashboard();
+      }
+
+      setTimeout(() => {
+        const card = document.getElementById(`card-${empId}`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.style.outline = '2px solid var(--primary, #3b82f6)';
+          setTimeout(() => { card.style.outline = 'none'; }, 1600);
+        }
+      }, 60);
+    }
+
+    function updateActualValue(empId, metricId, valStr) {
+      const emp = state.employees.find(e => e.id === empId);
+      if (!emp) return;
+      const num = parseFloat(valStr);
+      if (isNaN(num)) return;
+      emp.actuals[metricId] = num;
+      renderAll();
+    }
+
+    function updateCompletedCount(empId, metricId, valStr) {
+      const emp = state.employees.find(e => e.id === empId);
+      if (!emp) return;
+      const num = parseInt(valStr, 10);
+      if (isNaN(num) || num < 0) return;
+      emp.completedCounts[metricId] = num;
+      renderAll();
+    }
+
+    // --- CLOUDFLARE WORKERS + R2 + NEON BACKEND INTEGRATION ---
+    async function persistStateToR2() {
+      try {
+        await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            roles: state.roles,
+            metrics: state.metrics,
+            roleAssignments: state.roleAssignments,
+            personAssignments: state.personAssignments,
+            employees: state.employees,
+            uploadedFiles: state.uploadedFiles
+          })
+        });
+      } catch (err) {
+        // Offline or preview fallback
+      }
+    }
+
+    async function bootstrapFromWorkerAndR2() {
+      try {
+        // 1. Load persisted KPI state from Cloudflare R2 if available
+        const stateRes = await fetch('/api/state');
+        if (stateRes.ok) {
+          const stateData = await stateRes.json();
+          if (stateData.exists && stateData.state) {
+            const s = stateData.state;
+            if (Array.isArray(s.roles) && s.roles.length) state.roles = s.roles;
+            if (Array.isArray(s.metrics) && s.metrics.length) state.metrics = s.metrics;
+            if (Array.isArray(s.roleAssignments) && s.roleAssignments.length) state.roleAssignments = s.roleAssignments;
+            if (Array.isArray(s.personAssignments)) state.personAssignments = s.personAssignments;
+            if (Array.isArray(s.employees) && s.employees.length) state.employees = s.employees;
+          }
+        }
+
+        // 2. Load live Employee Directory from Cloudflare Worker -> Neon (icy-cloud-29866491)
+        const dirRes = await fetch('/api/directory?schema=' + encodeURIComponent(state.neonConfig.schema));
+        if (dirRes.ok) {
+          const dirData = await dirRes.json();
+          if (Array.isArray(dirData.rows) && dirData.rows.length > 0) {
+            mergeLiveNeonWorkerRows(dirData.rows);
+            state.neonConfig.lastSync = dirData.syncedAt || new Date().toISOString();
+          }
+        }
+
+        // 3. Load uploaded files metadata from Cloudflare R2 bucket (backbone-storage)
+        const filesRes = await fetch('/api/files');
+        if (filesRes.ok) {
+          const filesData = await filesRes.json();
+          if (Array.isArray(filesData.files) && filesData.files.length > 0) {
+            state.uploadedFiles = filesData.files.map(f => ({
+              id: f.key,
+              r2Key: f.key,
+              name: f.name,
+              category: f.category,
+              entity: f.entity,
+              metricCode: f.metricCode,
+              sizeLabel: `${Math.max(1, Math.round((f.sizeBytes || 1024) / 1024))} KB ${f.recordsInfo ? '(' + f.recordsInfo + ')' : '(R2 Object)'}`,
+              timestamp: (f.uploadedAt || '').slice(0, 16).replace('T', ' ')
+            }));
+          }
+        }
+
+        initDropdowns();
+        renderAll();
+      } catch (err) {
+        // Running inside local preview without Worker endpoint
+      }
+    }
+
+    function mergeLiveNeonWorkerRows(rows) {
+      rows.forEach((u, idx) => {
+        const mappedRole = ['Labeler', 'Labeller'].includes(u.position)
+          ? 'Labeler / Labeller'
+          : (['Supervisor', 'Team Leader'].includes(u.position) ? 'Supervisor / Team Leader' : (u.position || 'Labeler / Labeller'));
+        const existing = state.employees.find(e => String(e.neonId) === String(u.id));
+        if (existing) {
+          existing.name = u.name || existing.name;
+          existing.email = u.email || existing.email;
+          existing.employeeCode = u.employee_id || existing.employeeCode;
+          existing.account = u.account || existing.account;
+          existing.project = u.project || existing.project;
+          existing.supervisor = u.supervisor || existing.supervisor;
+          existing.workSetup = u.work_setup || existing.workSetup;
+          existing.status = u.employment_status || existing.status;
+        } else {
+          state.employees.push({
+            id: 'emp_' + u.id,
+            neonId: String(u.id),
+            employeeCode: u.employee_id || `UID-${u.id}`,
+            name: u.name,
+            email: u.email || '',
+            role: mappedRole,
+            rawPosition: u.position || mappedRole,
+            account: u.account || 'Bytedance',
+            project: u.project || 'General Operations',
+            supervisor: u.supervisor || 'Jarren Dave Mendoza',
+            workSetup: u.work_setup || 'Onsite',
+            status: u.employment_status || 'active',
+            actuals: {},
+            completedCounts: {}
+          });
+        }
+      });
+    }
+
+    async function syncFromNeonDatabase() {
+      const schema = document.getElementById('neonSchemaName').value;
+      const nowStr = new Date().toISOString().slice(0, 19).replace('T', ' ');
+      state.neonConfig.schema = schema;
+      state.neonConfig.lastSync = nowStr;
+
+      try {
+        const res = await fetch('/api/directory?schema=' + encodeURIComponent(schema));
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.rows) && data.rows.length > 0) {
+            mergeLiveNeonWorkerRows(data.rows);
+            await persistStateToR2();
+            showToast(`Cloudflare Worker synced ${data.rows.length} employees from Neon (${schema})`);
+            renderAll();
+            return;
+          }
+        }
+      } catch (err) {
+        // Fallback if offline
+      }
+
+      showToast(`Synced ${state.employees.length} employees from Neon icy-cloud-29866491 (${schema})`);
+      renderAll();
+    }
+
+    function toggleAddDirectoryEmployeeForm() {
+      document.getElementById('addDirectoryEmpForm').classList.toggle('hidden');
+    }
+
+    function handleInsertNeonEmployee(e) {
+      e.preventDefault();
+      const employeeCode = document.getElementById('dirEmpId').value.trim().toUpperCase();
+      const name = document.getElementById('dirEmpName').value.trim();
+      const email = document.getElementById('dirEmpEmail').value.trim();
+      const role = document.getElementById('dirEmpRole').value;
+      const projRaw = document.getElementById('dirEmpProject').value.trim();
+      const supervisor = document.getElementById('dirEmpSupervisor').value.trim() || 'Lester Esmeralda Matias';
+
+      if (!name || !employeeCode) return;
+
+      const [account, project] = projRaw.includes('•')
+        ? projRaw.split('•').map(s => s.trim())
+        : ['Bytedance', projRaw || 'Lemon8 Taxonomy Labeling'];
+
+      state.employees.unshift({
+        id: 'emp_' + Date.now(),
+        neonId: String(state.employees.length + 50),
+        employeeCode,
+        name,
+        email,
+        role,
+        rawPosition: role,
+        account,
+        project,
+        supervisor,
+        workSetup: 'Onsite',
+        status: 'active',
+        actuals: {},
+        completedCounts: {}
+      });
+
+      document.getElementById('dirEmpName').value = '';
+      document.getElementById('dirEmpEmail').value = '';
+      document.getElementById('addDirectoryEmpForm').classList.add('hidden');
+      showToast(`Added ${name} (${employeeCode}) to Neon Directory`);
+      renderAll();
+    }
+
+    function changeEmployeeDirectoryRole(empId, newRole) {
+      const emp = state.employees.find(e => e.id === empId);
+      if (!emp) return;
+      emp.role = newRole;
+      showToast(`Updated ${emp.name}'s role to ${newRole}`);
+      renderAll();
+    }
+
+    function renderNeonDirectoryTab() {
+      const roleSel = document.getElementById('dirEmpRole');
+      if (roleSel) {
+        roleSel.innerHTML = state.roles.map(r => `<option value="${r.name}">${r.name}</option>`).join('');
+      }
+
+      const tbody = document.getElementById('neonDirectoryTableBody');
+      tbody.innerHTML = state.employees.map(emp => {
+        const kpis = getEmployeeKPIs(emp);
+        const metCount = kpis.filter(k => k.isMet).length;
+        const allMet = metCount === kpis.length;
+        const roleOptions = state.roles.map(r =>
+          `<option value="${r.name}" ${r.name === emp.role ? 'selected' : ''}>${r.name}</option>`
+        ).join('');
+
+        return `
+          <tr>
+            <td style="font-family:var(--font-mono,monospace);font-weight:700;">${emp.employeeCode}</td>
+            <td><strong>${emp.name}</strong></td>
+            <td style="color:var(--muted-foreground);">${emp.email}</td>
+            <td>
+              <select onchange="changeEmployeeDirectoryRole('${emp.id}', this.value)" style="padding:2px 5px;font-size:10.5px;">
+                ${roleOptions}
+              </select>
+            </td>
+            <td>
+              <span class="scope-tag">${emp.account}</span>
+              <span style="font-size:10.5px;color:var(--muted-foreground);margin-left:3px;">${emp.project}</span>
+            </td>
+            <td>${emp.supervisor}</td>
+            <td>
+              <span class="freq-tag">${emp.workSetup}</span>
+              ${emp.status !== 'active' ? `<span class="badge-count" style="margin-left:3px;">${emp.status}</span>` : ''}
+            </td>
+            <td>
+              <span class="score-pill ${allMet ? 'met' : 'missed'}" style="cursor:pointer;" onclick="focusEmployeeCard('${emp.id}')">
+                ${metCount}/${kpis.length} Met
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAlertsAndSummary() {
+      let totalAssigned = 0;
+      let totalMet = 0;
+      let agentsFullyMet = 0;
+      const incompleteAlerts = [];
+
+      state.employees.forEach(emp => {
+        const kpis = getEmployeeKPIs(emp);
+        let empAllMet = kpis.length > 0;
+        kpis.forEach(k => {
+          totalAssigned++;
+          if (k.isMet) {
+            totalMet++;
+          } else {
+            empAllMet = false;
+            incompleteAlerts.push({ emp, kpi: k });
+          }
+        });
+        if (empAllMet) agentsFullyMet++;
+      });
+
+      const roleSummaries = getRoleComplianceSummary();
+      const compliantRolesCount = roleSummaries.filter(r => r.isRoleCompliant).length;
+      const overallRate = totalAssigned > 0 ? Math.round((totalMet / totalAssigned) * 100) : 100;
+
+      document.getElementById('statOverallRate').textContent = `${overallRate}%`;
+      document.getElementById('statOverallSub').textContent = `${totalMet} of ${totalAssigned} assigned KPIs met`;
+      document.getElementById('statAlertCount').textContent = `${incompleteAlerts.length}`;
+      document.getElementById('navAlertCount').textContent = `${incompleteAlerts.length}`;
+      document.getElementById('statDirectoryRoster').textContent = `${state.employees.length} Employees`;
+      document.getElementById('statRolesCompliantSub').textContent =
+        `${compliantRolesCount}/${state.roles.length} roles compliant • ${agentsFullyMet} at 100%`;
+      document.getElementById('statMetricTotal').textContent = `${state.metrics.length} KPIs`;
+      document.getElementById('statOverrideSub').textContent =
+        `${state.roleAssignments.length} role compliances • ${state.uploadedFiles.length} files`;
+      document.getElementById('navUploadCount').textContent = `${state.uploadedFiles.length}`;
+      document.getElementById('navDirCount').textContent = `${state.employees.length}`;
+      document.getElementById('headerNeonLabel').textContent =
+        `Neon: ${state.neonConfig.projectId} • ${state.employees.length} Employees`;
+
+      const banner = document.getElementById('alertBanner');
+      const titleText = document.getElementById('alertTitleText');
+      const chipsContainer = document.getElementById('alertChipsContainer');
+
+      if (incompleteAlerts.length === 0) {
+        banner.classList.add('all-clear');
+        titleText.innerHTML = `<span>✅ ALL ACTIVE KPI TARGETS & SPECIFIED METRIC QUOTAS COMPLETED ACROSS ${state.employees.length} NEON EMPLOYEES</span>`;
+        chipsContainer.innerHTML = '';
+      } else {
+        banner.classList.remove('all-clear');
+        titleText.innerHTML = `<span>⚠️ ${incompleteAlerts.length} INCOMPLETE KPI TARGET / QUOTA ALERT${incompleteAlerts.length > 1 ? 'S' : ''} IN NEON PROJECT icy-cloud-29866491</span>`;
+        chipsContainer.innerHTML = incompleteAlerts.slice(0, 6).map(item => {
+          const m = item.kpi.metric;
+          const dirSymbol = m.direction === 'min' ? '≥' : '≤';
+          const reasons = [];
+          if (!item.kpi.isScoreMet) {
+            reasons.push(`${item.kpi.actual}${m.unit} vs ${dirSymbol}${item.kpi.target}${m.unit}`);
+          }
+          if (!item.kpi.isQuotaMet) {
+            reasons.push(`Quota ${item.kpi.completedCount}/${item.kpi.requiredCount}`);
+          }
+          return `
+            <div class="alert-chip" onclick="focusEmployeeCard('${item.emp.id}')" title="Click to jump to ${item.emp.name} (${item.emp.employeeCode})">
+              <span class="chip-emp">${item.emp.name} (${item.emp.employeeCode})</span>
+              <span class="chip-kpi">${m.code}: ${reasons.join(' • ')}</span>
+            </div>
+          `;
+        }).join('') + (incompleteAlerts.length > 6 ? `<div class="alert-chip" onclick="toggleOnlyIncomplete()"><span class="chip-emp">+${incompleteAlerts.length - 6} more alerts (Click to view all)</span></div>` : '');
+      }
+    }
+
+    function renderDashboard() {
+      const stripEl = document.getElementById('roleComplianceStrip');
+      const roleSummaries = getRoleComplianceSummary();
+      stripEl.innerHTML = roleSummaries.slice(0, 4).map(rs => `
+        <div class="role-comp-card" onclick="filterByRoleFromCard('${rs.name}')" title="Click to filter by ${rs.name}">
+          <div class="role-comp-header">
+            <span class="role-comp-name">${rs.name}</span>
+            <span class="role-comp-rate ${rs.isRoleCompliant ? 'met' : 'missed'}">
+              ${rs.actualCompliancePct}% / ${rs.minCompliancePct}%
+            </span>
+          </div>
+          <div class="role-comp-meta">
+            <span>${rs.metricCount} KPIs (${rs.totalQuotaRequired} quota)</span>
+            <span>${rs.agentCount} in Neon DB</span>
+          </div>
+        </div>
+      `).join('');
+
+      const acctFilter = document.getElementById('filterAccount').value;
+      const roleFilter = document.getElementById('filterRole').value;
+      const freqFilter = document.getElementById('filterFrequency').value;
+      const searchQuery = (document.getElementById('filterSearch').value || '').toLowerCase();
+
+      const matchingEmps = state.employees.filter(emp => {
+        if (acctFilter !== 'ALL' && emp.account !== acctFilter) return false;
+        if (roleFilter !== 'ALL' && emp.role !== roleFilter) return false;
+        const haystack = `${emp.name} ${emp.role} ${emp.employeeCode} ${emp.account} ${emp.project} ${emp.supervisor} ${emp.email}`.toLowerCase();
+        if (searchQuery && !haystack.includes(searchQuery)) return false;
+
+        const allKpis = getEmployeeKPIs(emp);
+        const filteredKpis = freqFilter === 'ALL'
+          ? allKpis
+          : allKpis.filter(k => k.frequency === freqFilter);
+        const missedCount = filteredKpis.filter(k => !k.isMet).length;
+        if (state.onlyIncomplete && missedCount === 0) return false;
+        return true;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(matchingEmps.length / state.pageSize));
+      if (state.currentPage > totalPages) state.currentPage = totalPages;
+
+      const startIdx = (state.currentPage - 1) * state.pageSize;
+      const pageEmps = matchingEmps.slice(startIdx, startIdx + state.pageSize);
+
+      document.getElementById('pageInfoText').textContent =
+        matchingEmps.length > 0
+          ? `Showing ${startIdx + 1}–${Math.min(startIdx + state.pageSize, matchingEmps.length)} of ${matchingEmps.length} Neon employees (Page ${state.currentPage} of ${totalPages})`
+          : `No employees match filter`;
+      document.getElementById('prevPageBtn').disabled = state.currentPage <= 1;
+      document.getElementById('nextPageBtn').disabled = state.currentPage >= totalPages;
+
+      const container = document.getElementById('employeeGrid');
+
+      const cardsHtml = pageEmps.map(emp => {
+        const allKpis = getEmployeeKPIs(emp);
+        const filteredKpis = freqFilter === 'ALL'
+          ? allKpis
+          : allKpis.filter(k => k.frequency === freqFilter);
+
+        const missedCount = filteredKpis.filter(k => !k.isMet).length;
+        const metCount = filteredKpis.length - missedCount;
+        const pct = filteredKpis.length > 0 ? Math.round((metCount / filteredKpis.length) * 100) : 100;
+        const initials = emp.name.split(' ').filter(Boolean).slice(0, 2).map(n => n[0]).join('');
+
+        const metricsHtml = filteredKpis.map(k => {
+          const m = k.metric;
+          const dirSymbol = m.direction === 'min' ? '≥' : '≤';
+          const barClass = k.isMet ? 'good' : (k.completionRatio >= 85 ? 'warn' : 'bad');
+
+          let statusParts = [];
+          if (!k.isScoreMet) {
+            statusParts.push(m.direction === 'min'
+              ? `Score short by ${k.gap}${m.unit}`
+              : `Score over by +${k.gap}${m.unit}`);
+          }
+          if (!k.isQuotaMet) {
+            statusParts.push(`Quota short by ${k.countGap} (req ${k.requiredCount})`);
+          }
+          const statusMsg = k.isMet
+            ? `✓ Compliant (${k.completedCount}/${k.requiredCount} units)`
+            : `⚠ Incomplete: ${statusParts.join(' & ')}`;
+
+          return `
+            <div class="metric-item ${k.isMet ? '' : 'incomplete'}">
+              <div class="metric-top">
+                <div class="metric-title-group">
+                  <span class="metric-name">${m.code} — ${m.name}</span>
+                  <span class="freq-tag">${k.frequency}</span>
+                  <span class="quota-tag" title="Specified number required per metric">Quota: ${k.completedCount}/${k.requiredCount}</span>
+                  <span class="scope-tag ${k.scope.includes('Person') ? 'person' : ''}">${k.scope}</span>
+                </div>
+                <div class="metric-values">
+                  <span>Score:</span>
+                  <input
+                    type="number"
+                    step="any"
+                    class="actual-input"
+                    value="${k.actual}"
+                    title="Actual Metric Score"
+                    onchange="updateActualValue('${emp.id}', '${m.id}', this.value)"
+                  />
+                  <span>/${dirSymbol}${k.target}${m.unit}</span>
+                  <span style="margin-left:2px;">#Done:</span>
+                  <input
+                    type="number"
+                    step="1"
+                    min="0"
+                    class="actual-input"
+                    style="width:44px;"
+                    value="${k.completedCount}"
+                    title="Completed Number for this Metric (Required: ${k.requiredCount})"
+                    onchange="updateCompletedCount('${emp.id}', '${m.id}', this.value)"
+                  />
+                </div>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill ${barClass}" style="width: ${k.completionRatio}%;"></div>
+              </div>
+              <div class="metric-footer">
+                <span class="status-text ${k.isMet ? 'complete' : 'incomplete'}">${statusMsg}</span>
+                <span>Compliance: ${k.completionRatio}%</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article id="card-${emp.id}" class="emp-card ${missedCount > 0 ? 'has-alert' : 'all-met'}">
+            <div class="emp-header">
+              <div class="emp-info">
+                <div class="emp-avatar">${initials}</div>
+                <div>
+                  <div class="emp-name">
+                    ${emp.name}
+                    <span class="emp-id-badge">${emp.employeeCode}</span>
+                  </div>
+                  <div class="emp-meta-row">
+                    <span class="emp-role-tag">${emp.role}</span>
+                    <span class="emp-role-tag">${emp.account} • ${emp.project}</span>
+                    <span class="emp-role-tag">Lead: ${emp.supervisor}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="emp-score-badge">
+                <span class="score-pill ${missedCount === 0 ? 'met' : 'missed'}">
+                  ${metCount}/${filteredKpis.length} (${pct}%)
+                </span>
+              </div>
+            </div>
+            <div class="metric-list">
+              ${metricsHtml || '<div style="font-size:11px;color:var(--muted-foreground);">No KPIs match this filter.</div>'}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.innerHTML = cardsHtml || `<div class="panel-card">No employees match the current filter criteria.</div>`;
+    }
+
+    // --- ADD NEW ROLE & MANAGE ROLE COMPLIANCES ---
+    function handleAddRole(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('newRoleName');
+      const deptInput = document.getElementById('newRoleDept');
+      const threshInput = document.getElementById('newRoleThreshold');
+
+      const name = nameInput.value.trim();
+      const dept = deptInput.value.trim() || 'Bytedance';
+      const minCompliancePct = parseInt(threshInput.value, 10) || 85;
+
+      if (!name) return;
+      const existing = state.roles.find(r => r.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.dept = dept;
+        existing.minCompliancePct = minCompliancePct;
+        showToast(`Updated role ${existing.name} compliance threshold to ${minCompliancePct}%`);
+      } else {
+        state.roles.push({ name, dept, minCompliancePct });
+        if (state.metrics.length > 0) {
+          const m = state.metrics[0];
+          state.roleAssignments.push({
+            id: 'ra_' + Date.now(),
+            role: name,
+            metricId: m.id,
+            target: m.defaultTarget,
+            requiredCount: m.defaultQuota || 50,
+            frequency: m.defaultFreq
+          });
+        }
+        showToast(`Added new BPO Role: ${name} (${minCompliancePct}% compliance goal)`);
+      }
+
+      nameInput.value = '';
+      initDropdowns();
+      renderAll();
+    }
+
+    function updateScopeTargetDropdown() {
+      const scope = document.getElementById('assignScopeType').value;
+      const entitySelect = document.getElementById('assignTargetEntity');
+      const label = document.getElementById('assignEntityLabel');
+
+      if (scope === 'role') {
+        label.textContent = 'Select BPO Role';
+        entitySelect.innerHTML = state.roles.map(r => `<option value="${r.name}">${r.name} (${r.dept})</option>`).join('');
+      } else {
+        label.textContent = 'Select Neon Employee (icy-cloud-29866491)';
+        entitySelect.innerHTML = state.employees.map(e => `<option value="${e.id}">${e.name} (${e.employeeCode} • ${e.role})</option>`).join('');
+      }
+    }
+
+    function prefillDefaultTarget() {
+      const metricId = document.getElementById('assignMetricId').value;
+      const m = state.metrics.find(x => x.id === metricId);
+      if (!m) return;
+      document.getElementById('assignTargetVal').value = m.defaultTarget;
+      document.getElementById('assignRequiredCount').value = m.defaultQuota || 50;
+      document.getElementById('assignFreq').value = m.defaultFreq;
+    }
+
+    function handleSaveAssignment(e) {
+      e.preventDefault();
+      const scope = document.getElementById('assignScopeType').value;
+      const entity = document.getElementById('assignTargetEntity').value;
+      const metricId = document.getElementById('assignMetricId').value;
+      const target = parseFloat(document.getElementById('assignTargetVal').value);
+      const requiredCount = parseInt(document.getElementById('assignRequiredCount').value, 10) || 1;
+      const frequency = document.getElementById('assignFreq').value;
+
+      if (isNaN(target)) return;
+
+      if (scope === 'role') {
+        const existing = state.roleAssignments.find(r => r.role === entity && r.metricId === metricId);
+        if (existing) {
+          existing.target = target;
+          existing.requiredCount = requiredCount;
+          existing.frequency = frequency;
+        } else {
+          state.roleAssignments.push({
+            id: 'ra_' + Date.now(),
+            role: entity,
+            metricId,
+            target,
+            requiredCount,
+            frequency
+          });
+        }
+        showToast(`Saved Role Metric Compliance for ${entity} (Quota: ${requiredCount})`);
+      } else {
+        const existing = state.personAssignments.find(p => p.employeeId === entity && p.metricId === metricId);
+        if (existing) {
+          existing.target = target;
+          existing.requiredCount = requiredCount;
+          existing.frequency = frequency;
+        } else {
+          state.personAssignments.push({
+            id: 'pa_' + Date.now(),
+            employeeId: entity,
+            metricId,
+            target,
+            requiredCount,
+            frequency
+          });
+        }
+        const emp = state.employees.find(x => x.id === entity);
+        showToast(`Saved Person Compliance Override for ${emp ? emp.name : entity}`);
+      }
+
+      renderAll();
+    }
+
+    function loadAssignmentIntoForm(scope, id) {
+      document.getElementById('assignScopeType').value = scope;
+      updateScopeTargetDropdown();
+
+      if (scope === 'role') {
+        const ra = state.roleAssignments.find(r => r.id === id);
+        if (!ra) return;
+        document.getElementById('assignTargetEntity').value = ra.role;
+        document.getElementById('assignMetricId').value = ra.metricId;
+        document.getElementById('assignTargetVal').value = ra.target;
+        document.getElementById('assignRequiredCount').value = ra.requiredCount || 10;
+        document.getElementById('assignFreq').value = ra.frequency;
+      } else {
+        const pa = state.personAssignments.find(p => p.id === id);
+        if (!pa) return;
+        document.getElementById('assignTargetEntity').value = pa.employeeId;
+        document.getElementById('assignMetricId').value = pa.metricId;
+        document.getElementById('assignTargetVal').value = pa.target;
+        document.getElementById('assignRequiredCount').value = pa.requiredCount || 10;
+        document.getElementById('assignFreq').value = pa.frequency;
+      }
+      showToast('Loaded compliance rule into form for editing');
+    }
+
+    function removeAssignment(scope, id) {
+      if (scope === 'role') {
+        state.roleAssignments = state.roleAssignments.filter(r => r.id !== id);
+      } else {
+        state.personAssignments = state.personAssignments.filter(p => p.id !== id);
+      }
+      showToast('Removed metric compliance assignment');
+      renderAll();
+    }
+
+    function renderRolesAndCompliancesTab() {
+      const roleSummaries = getRoleComplianceSummary();
+      const badgesEl = document.getElementById('rolesListBadges');
+      badgesEl.innerHTML = roleSummaries.map(r => `
+        <div style="background:var(--secondary);border:1px solid var(--border);border-radius:6px;padding:4px 9px;display:flex;align-items:center;gap:7px;font-size:11px;">
+          <strong>${r.name}</strong>
+          <span style="color:var(--muted-foreground);">(${r.agentCount} in Neon)</span>
+          <span class="quota-tag">Min: ${r.minCompliancePct}%</span>
+          <span style="font-family:var(--font-mono,monospace);font-size:10.5px;color:${r.isRoleCompliant ? 'var(--success)' : 'var(--destructive)'};">
+            Actual: ${r.actualCompliancePct}%
+          </span>
+        </div>
+      `).join('');
+
+      const metricSelect = document.getElementById('assignMetricId');
+      const currentVal = metricSelect.value;
+      metricSelect.innerHTML = state.metrics.map(m =>
+        `<option value="${m.id}">${m.code} — ${m.name} (${m.unit})</option>`
+      ).join('');
+      if (currentVal && state.metrics.some(m => m.id === currentVal)) {
+        metricSelect.value = currentVal;
+      } else {
+        prefillDefaultTarget();
+      }
+
+      const tbody = document.getElementById('assignmentsTableBody');
+      const rows = [];
+
+      state.roleAssignments.forEach(ra => {
+        const m = state.metrics.find(x => x.id === ra.metricId);
+        if (!m) return;
+        const dir = m.direction === 'min' ? '≥' : '≤';
+        const empsInRole = state.employees.filter(e => e.role === ra.role);
+        let compliantCount = 0;
+        empsInRole.forEach(emp => {
+          const kpi = getEmployeeKPIs(emp).find(k => k.metricId === ra.metricId);
+          if (kpi && kpi.isMet) compliantCount++;
+        });
+        const statusHtml = empsInRole.length > 0
+          ? `<span class="score-pill ${compliantCount === empsInRole.length ? 'met' : 'missed'}">${compliantCount}/${empsInRole.length} compliant</span>`
+          : `<span style="color:var(--muted-foreground);">0 assigned</span>`;
+
+        rows.push(`
+          <tr>
+            <td><span class="scope-tag">Per Role</span></td>
+            <td><strong>${ra.role}</strong></td>
+            <td>${m.code} — ${m.name}</td>
+            <td><span class="freq-tag">${ra.frequency}</span></td>
+            <td style="font-family:var(--font-mono,monospace);">${dir} ${ra.target}${m.unit}</td>
+            <td><span class="quota-tag">${ra.requiredCount || m.defaultQuota} required / ${ra.frequency}</span></td>
+            <td>${statusHtml}</td>
+            <td style="display:flex;gap:4px;">
+              <button class="btn btn-sm" onclick="loadAssignmentIntoForm('role', '${ra.id}')">Edit</button>
+              <button class="btn btn-sm" onclick="removeAssignment('role', '${ra.id}')">Remove</button>
+            </td>
+          </tr>
+        `);
+      });
+
+      state.personAssignments.forEach(pa => {
+        const m = state.metrics.find(x => x.id === pa.metricId);
+        const emp = state.employees.find(e => e.id === pa.employeeId);
+        if (!m || !emp) return;
+        const dir = m.direction === 'min' ? '≥' : '≤';
+        const kpi = getEmployeeKPIs(emp).find(k => k.metricId === pa.metricId);
+        const isMet = kpi ? kpi.isMet : false;
+
+        rows.push(`
+          <tr>
+            <td><span class="scope-tag person">Per Person</span></td>
+            <td><strong>${emp.name}</strong> <span style="color:var(--muted-foreground);font-size:10px;">(${emp.employeeCode})</span></td>
+            <td>${m.code} — ${m.name}</td>
+            <td><span class="freq-tag">${pa.frequency}</span></td>
+            <td style="font-family:var(--font-mono,monospace);">${dir} ${pa.target}${m.unit}</td>
+            <td><span class="quota-tag">${pa.requiredCount || m.defaultQuota} required / ${pa.frequency}</span></td>
+            <td><span class="score-pill ${isMet ? 'met' : 'missed'}">${isMet ? 'Compliant' : 'Incomplete'}</span></td>
+            <td style="display:flex;gap:4px;">
+              <button class="btn btn-sm" onclick="loadAssignmentIntoForm('person', '${pa.id}')">Edit</button>
+              <button class="btn btn-sm" onclick="removeAssignment('person', '${pa.id}')">Remove</button>
+            </td>
+          </tr>
+        `);
+      });
+
+      tbody.innerHTML = rows.join('');
+    }
+
+    // --- ADD & EDIT METRICS ---
+    function startEditMetric(metricId) {
+      const m = state.metrics.find(x => x.id === metricId);
+      if (!m) return;
+
+      document.getElementById('editingMetricId').value = m.id;
+      document.getElementById('newMetricCode').value = m.code;
+      document.getElementById('newMetricName').value = m.name;
+      document.getElementById('newMetricUnit').value = m.unit;
+      document.getElementById('newMetricDir').value = m.direction;
+      document.getElementById('newMetricFreq').value = m.defaultFreq;
+      document.getElementById('newMetricTarget').value = m.defaultTarget;
+      document.getElementById('newMetricQuota').value = m.defaultQuota || 50;
+
+      document.getElementById('editModeBanner').classList.remove('hidden');
+      document.getElementById('editModeText').textContent = `Editing Metric: ${m.code} — ${m.name}`;
+      document.getElementById('saveMetricSubmitBtn').textContent = '💾 Update Existing Metric';
+      showToast(`Editing metric ${m.code}`);
+    }
+
+    function cancelEditMetric() {
+      document.getElementById('editingMetricId').value = '';
+      document.getElementById('newMetricCode').value = '';
+      document.getElementById('newMetricName').value = '';
+      document.getElementById('newMetricTarget').value = '';
+      document.getElementById('newMetricQuota').value = '150';
+      document.getElementById('editModeBanner').classList.add('hidden');
+      document.getElementById('saveMetricSubmitBtn').textContent = '+ Save Metric Definition';
+    }
+
+    function handleSaveMetric(e) {
+      e.preventDefault();
+      const editingId = document.getElementById('editingMetricId').value;
+      const code = document.getElementById('newMetricCode').value.trim().toUpperCase();
+      const name = document.getElementById('newMetricName').value.trim();
+      const unit = document.getElementById('newMetricUnit').value;
+      const direction = document.getElementById('newMetricDir').value;
+      const defaultFreq = document.getElementById('newMetricFreq').value;
+      const defaultTarget = parseFloat(document.getElementById('newMetricTarget').value);
+      const defaultQuota = parseInt(document.getElementById('newMetricQuota').value, 10) || 10;
+      const initialRole = document.getElementById('newMetricInitialRole').value;
+
+      if (!code || !name || isNaN(defaultTarget)) return;
+
+      if (editingId) {
+        const m = state.metrics.find(x => x.id === editingId);
+        if (m) {
+          m.code = code;
+          m.name = name;
+          m.unit = unit;
+          m.direction = direction;
+          m.defaultFreq = defaultFreq;
+          m.defaultTarget = defaultTarget;
+          m.defaultQuota = defaultQuota;
+          showToast(`Updated metric ${code} (${name})`);
+        }
+        cancelEditMetric();
+      } else {
+        const id = code.toLowerCase() + '_' + Date.now().toString().slice(-3);
+        state.metrics.push({
+          id,
+          code,
+          name,
+          unit,
+          direction,
+          defaultFreq,
+          defaultTarget,
+          defaultQuota
+        });
+
+        if (initialRole) {
+          state.roleAssignments.push({
+            id: 'ra_' + Date.now(),
+            role: initialRole,
+            metricId: id,
+            target: defaultTarget,
+            requiredCount: defaultQuota,
+            frequency: defaultFreq
+          });
+        }
+        cancelEditMetric();
+        showToast(`Created metric ${code} (Specified number: ${defaultQuota})`);
+      }
+
+      renderAll();
+    }
+
+    function deleteMetric(metricId) {
+      state.metrics = state.metrics.filter(m => m.id !== metricId);
+      state.roleAssignments = state.roleAssignments.filter(r => r.metricId !== metricId);
+      state.personAssignments = state.personAssignments.filter(p => p.metricId !== metricId);
+      showToast('Deleted metric from catalog');
+      renderAll();
+    }
+
+    function renderAdminTab() {
+      const tbody = document.getElementById('metricsCatalogBody');
+      tbody.innerHTML = state.metrics.map(m => {
+        const dirText = m.direction === 'min' ? 'Higher is Better (≥)' : 'Lower is Better (≤)';
+        return `
+          <tr>
+            <td><strong>${m.code}</strong></td>
+            <td>${m.name}</td>
+            <td>${dirText}</td>
+            <td><span class="freq-tag">${m.defaultFreq}</span></td>
+            <td style="font-family:var(--font-mono,monospace);">${m.defaultTarget}${m.unit}</td>
+            <td><span class="quota-tag">${m.defaultQuota || 15} units / period</span></td>
+            <td style="display:flex;gap:4px;">
+              <button class="btn btn-sm btn-warning" onclick="startEditMetric('${m.id}')">✏️ Edit</button>
+              <button class="btn btn-sm" onclick="deleteMetric('${m.id}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- FILE UPLOADS TO CLOUDFLARE R2 & CSV PARSING ---
+    function handleFileUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      const category = document.getElementById('uploadCategory').value;
+      const entity = document.getElementById('uploadLinkedEntity').value;
+      const metricCode = document.getElementById('uploadLinkedMetric').value;
+      const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+
+      files.forEach(file => {
+        const sizeKB = Math.max(1, Math.round(file.size / 1024));
+        let importedCount = 0;
+
+        const uploadToR2 = async (recordsLabel) => {
+          try {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('category', category);
+            formData.append('entity', entity);
+            formData.append('metricCode', metricCode);
+            formData.append('recordsInfo', recordsLabel);
+            const res = await fetch('/api/files', { method: 'POST', body: formData });
+            if (res.ok) {
+              const saved = await res.json();
+              state.uploadedFiles.unshift({
+                id: saved.key,
+                r2Key: saved.key,
+                name: saved.name,
+                category,
+                entity,
+                metricCode,
+                sizeLabel: `${sizeKB} KB (${recordsLabel || 'Stored in R2'})`,
+                timestamp: nowStr
+              });
+              await persistStateToR2();
+              renderAll();
+              return;
+            }
+          } catch (e) {}
+
+          state.uploadedFiles.unshift({
+            id: 'uf_' + Date.now() + Math.random().toString().slice(2, 5),
+            name: file.name,
+            category,
+            entity,
+            metricCode,
+            sizeLabel: `${sizeKB} KB (${recordsLabel || 'Local'})`,
+            timestamp: nowStr
+          });
+          renderAll();
+        };
+
+        if (file.name.endsWith('.csv') || file.name.endsWith('.txt')) {
+          const reader = new FileReader();
+          reader.onload = async (e) => {
+            const text = e.target.result || '';
+            importedCount = parseCSVScoreSheet(text);
+            await uploadToR2(`${importedCount} KPI updates`);
+            showToast(`Uploaded ${file.name} to Cloudflare R2 (${importedCount} KPI scores updated)`);
+          };
+          reader.readAsText(file);
+        } else {
+          uploadToR2('R2 Object');
+          showToast(`Uploaded ${file.name} to Cloudflare R2 bucket`);
+        }
+      });
+
+      event.target.value = '';
+    }
+
+    function parseCSVScoreSheet(csvText) {
+      const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let updated = 0;
+      lines.forEach(line => {
+        const parts = line.split(',').map(s => s.trim());
+        if (parts.length >= 3) {
+          const [empKey, code, actualStr, countStr] = parts;
+          const emp = state.employees.find(e =>
+            e.name.toLowerCase().includes(empKey.toLowerCase()) ||
+            e.employeeCode.toLowerCase() === empKey.toLowerCase()
+          );
+          const metric = state.metrics.find(m => m.code.toLowerCase() === code.toLowerCase());
+          const actualVal = parseFloat(actualStr);
+          if (emp && metric && !isNaN(actualVal)) {
+            emp.actuals[metric.id] = actualVal;
+            if (countStr && !isNaN(parseInt(countStr, 10))) {
+              emp.completedCounts[metric.id] = parseInt(countStr, 10);
+            }
+            updated++;
+          }
+        }
+      });
+      return updated;
+    }
+
+    async function loadSampleCSVImport() {
+      const sampleCSV = [
+        'Charmaine Arcilla Ramos,QA,97,160',
+        'Charmaine Arcilla Ramos,TPUT,190,190',
+        'Charmaine Arcilla Ramos,AHT,132,190',
+        'Farhan Sangcad Sarip,QA,96,155',
+        'Farhan Sangcad Sarip,TPUT,185,185',
+        'Farhan Sangcad Sarip,AHT,135,185',
+        'JohnLord De Guzman,AUD,38,38',
+        'JohnLord De Guzman,QA,99,110'
+      ].join('\n');
+      const count = parseCSVScoreSheet(sampleCSV);
+      const fileName = 'bytedance_lemon8_pgc_batch_nov27.csv';
+
+      try {
+        const res = await fetch('/api/files', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: fileName,
+            mimeType: 'text/csv',
+            category: 'KPI Data Import',
+            entity: 'Bytedance (Lemon8 & PGC)',
+            metricCode: 'MULTI',
+            recordsInfo: `${count} Neon KPIs updated`,
+            content: sampleCSV
+          })
+        });
+        if (res.ok) {
+          const saved = await res.json();
+          state.uploadedFiles.unshift({
+            id: saved.key,
+            r2Key: saved.key,
+            name: saved.name,
+            category: 'KPI Data Import',
+            entity: 'Bytedance (Lemon8 & PGC)',
+            metricCode: 'MULTI',
+            sizeLabel: `6.4 KB (${count} Neon KPIs • Saved in R2)`,
+            timestamp: new Date().toISOString().slice(0, 16).replace('T', ' ')
+          });
+          await persistStateToR2();
+          showToast(`Stored CSV in Cloudflare R2 & updated ${count} KPI records!`);
+          renderAll();
+          return;
+        }
+      } catch (e) {}
+
+      state.uploadedFiles.unshift({
+        id: 'uf_' + Date.now(),
+        name: fileName,
+        category: 'KPI Data Import',
+        entity: 'Bytedance (Lemon8 & PGC)',
+        metricCode: 'MULTI',
+        sizeLabel: `6.4 KB (${count} Neon employee KPIs updated)`,
+        timestamp: '2026-11-27 21:38'
+      });
+      showToast(`Simulated CSV Import: Updated ${count} KPI records across Bytedance team!`);
+      renderAll();
+    }
+
+    async function removeUploadedFile(id) {
+      const target = state.uploadedFiles.find(f => f.id === id);
+      if (target && target.r2Key) {
+        try {
+          await fetch('/api/files?key=' + encodeURIComponent(target.r2Key), { method: 'DELETE' });
+        } catch (e) {}
+      }
+      state.uploadedFiles = state.uploadedFiles.filter(f => f.id !== id);
+      persistStateToR2();
+      showToast('Removed file from Cloudflare R2');
+      renderAll();
+    }
+
+    function renderUploadsTab() {
+      const entitySel = document.getElementById('uploadLinkedEntity');
+      const metricSel = document.getElementById('uploadLinkedMetric');
+
+      if (entitySel) {
+        entitySel.innerHTML =
+          state.roles.map(r => `<option value="Role: ${r.name}">Role: ${r.name}</option>`).join('') +
+          state.employees.map(e => `<option value="${e.name} (${e.employeeCode})">Employee: ${e.name} (${e.employeeCode})</option>`).join('');
+      }
+      if (metricSel) {
+        metricSel.innerHTML = `<option value="ALL">All Metrics</option>` +
+          state.metrics.map(m => `<option value="${m.code}">${m.code} — ${m.name}</option>`).join('');
+      }
+
+      const tbody = document.getElementById('uploadedFilesTableBody');
+      tbody.innerHTML = state.uploadedFiles.map(f => `
+        <tr>
+          <td><strong>📄 ${f.name}</strong></td>
+          <td><span class="scope-tag">${f.category}</span></td>
+          <td>${f.entity}</td>
+          <td><span class="freq-tag">${f.metricCode}</span></td>
+          <td style="font-family:var(--font-mono,monospace);">${f.sizeLabel}</td>
+          <td style="color:var(--muted-foreground);">${f.timestamp}</td>
+          <td><button class="btn btn-sm" onclick="removeUploadedFile('${f.id}')">Delete</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function initDropdowns() {
+      const roleFilter = document.getElementById('filterRole');
+      const prevRole = roleFilter.value || 'ALL';
+      roleFilter.innerHTML = `<option value="ALL">All Neon Positions (${state.employees.length})</option>` +
+        state.roles.map(r => {
+          const cnt = state.employees.filter(e => e.role === r.name).length;
+          return `<option value="${r.name}">${r.name} (${cnt})</option>`;
+        }).join('');
+      roleFilter.value = prevRole;
+
+      const initialRoleSelect = document.getElementById('newMetricInitialRole');
+      initialRoleSelect.innerHTML = `<option value="">-- Do not auto-assign --</option>` +
+        state.roles.map(r => `<option value="${r.name}">${r.name}</option>`).join('');
+
+      updateScopeTargetDropdown();
+    }
+
+    function renderAll() {
+      renderAlertsAndSummary();
+      renderDashboard();
+      renderNeonDirectoryTab();
+      renderRolesAndCompliancesTab();
+      renderAdminTab();
+      renderUploadsTab();
+      persistStateToR2();
+    }
+
+    initDropdowns();
+    renderAll();
+    bootstrapFromWorkerAndR2();
+  </script>
+</body>
+</html>

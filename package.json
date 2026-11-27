@@ -1,0 +1,11 @@
+{
+  "name": "backbone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backbone — BPO Performance & KPI Compliance Tracker powered by Cloudflare Pages, Workers, R2, and Neon PostgreSQL",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev public",
+    "deploy": "wrangler pages deploy public --project-name backbone"
+  }
+}
